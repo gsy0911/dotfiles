@@ -16,6 +16,7 @@ vimcmd_symbol = "[N](bold #32cd32)"
 vimcmd_visual_symbol = "[V](bold #32cd32)"
 
 [aws]
+force_display = true
 format = "[aws:$profile]($style) "
 style = "#ff8c00"
 

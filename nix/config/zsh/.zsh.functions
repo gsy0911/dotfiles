@@ -98,6 +98,7 @@ function cred() {
 # CREDential with Peco
 function credp() {
     target=$(cred | fzf)
+    [[ -z $target ]] && return
     export AWS_PROFILE=$target
     export AWS_DEFAULT_PROFILE=$target
     echo "set AWS_DEFAULT_PROFILE as $Red$AWS_DEFAULT_PROFILE$Rst"
