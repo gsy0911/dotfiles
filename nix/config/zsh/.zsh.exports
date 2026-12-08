@@ -61,6 +61,7 @@ export PATH="$BREW_PREFIX/opt/libpq/bin:$PATH"
 
 # for starship(aws default_profile)
 export AWS_PROFILE=default
+export AWS_DEFAULT_PROFILE=$AWS_PROFILE
 
 # openblas, psycopg2
 export OPENBLAS=$(brew --prefix openblas)
