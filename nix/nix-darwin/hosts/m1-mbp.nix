@@ -27,6 +27,8 @@
       # Infrastructure as Code
       # homebrew-core の terraform は disabled のため tap を完全修飾で指定
       "hashicorp/tap/terraform"
+      # Security scanner (コンテナイメージ / IaC / 依存の脆弱性スキャン)
+      "trivy"
     ];
     casks = [
       # このマシンだけに入れる cask をここに書く
