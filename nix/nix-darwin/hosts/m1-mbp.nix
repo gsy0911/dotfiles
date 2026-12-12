@@ -37,6 +37,8 @@
       "vlc"
       # 3DCG
       "blender"
+      # VPN (WireGuard ベースのメッシュ VPN)
+      "tailscale-app"
     ];
     taps = [
       # このマシンだけで使う tap をここに書く
