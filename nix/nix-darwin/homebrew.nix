@@ -224,7 +224,7 @@
     casks = [
       ### GUI Applications
       # AI
-      # "claude"
+      "claude"
       "copilot-cli"
       "codex"
       # "google-gemini"
