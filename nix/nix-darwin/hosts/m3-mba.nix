@@ -20,6 +20,8 @@
     casks = [
       # このマシンだけに入れる cask をここに書く
       "gcloud-cli"
+      # AI コーディングエージェント (CLI)
+      "claude-code"
     ];
     taps = [
       # このマシンだけで使う tap をここに書く

@@ -33,6 +33,8 @@
     casks = [
       # このマシンだけに入れる cask をここに書く
       "aws-vpn-client"
+      # AI コーディングエージェント (CLI)
+      "claude-code"
       # メディアプレイヤー
       "vlc"
       # 3DCG

@@ -18,7 +18,8 @@
       ### Languages & Runtimes
       # Python
       "uv"
-      "python@3.12"
+      "python@3.14"
+      "python@3.15"
       # Node.js
       "node@24"
       # "volta"
