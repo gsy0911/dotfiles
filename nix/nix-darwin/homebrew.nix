@@ -234,6 +234,8 @@
       # terminal
       # "ghostty"
       "wezterm"
+      # 永続セッション付きのターミナルマルチプレクサ (Rex.app)
+      "rex-app"
 
       # browser
       "google-chrome"
