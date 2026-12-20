@@ -92,6 +92,10 @@ in {
     source = ./config/herdr;
     recursive = true;
   };
+  xdg.configFile."rex" = {
+    source = ./config/rex;
+    recursive = true;
+  };
   xdg.configFile."lazygit" = {
     source = ./config/lazygit;
     recursive = true;
