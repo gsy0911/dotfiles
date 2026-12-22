@@ -227,7 +227,7 @@
       "claude"
       "copilot-cli"
       "codex"
-      # "google-gemini"
+      "google-gemini"
       # "antigravity"
       # "antigravity-ide"
 
