@@ -22,6 +22,8 @@
       "gcloud-cli"
       # AI コーディングエージェント (CLI)
       "claude-code"
+      # Gemini デスクトップアプリ
+      "google-gemini"
     ];
     taps = [
       # このマシンだけで使う tap をここに書く
