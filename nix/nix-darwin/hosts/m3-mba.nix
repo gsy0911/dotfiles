@@ -22,6 +22,8 @@
       "gcloud-cli"
       # AI コーディングエージェント (CLI)
       "claude-code"
+      # Claude Duet (Anthropic の AI エージェント デスクトップアプリ)
+      "claude-duet"
       # Gemini デスクトップアプリ
       "google-gemini"
     ];

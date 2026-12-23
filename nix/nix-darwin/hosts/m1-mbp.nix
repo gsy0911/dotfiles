@@ -35,6 +35,8 @@
       "aws-vpn-client"
       # AI コーディングエージェント (CLI)
       "claude-code"
+      # Claude Duet (Anthropic の AI エージェント デスクトップアプリ)
+      "claude-duet"
       # メディアプレイヤー
       "vlc"
       # 3DCG
