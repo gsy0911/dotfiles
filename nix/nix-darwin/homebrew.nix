@@ -82,6 +82,8 @@
       "xcodegen"
       # "screenresolution"
       "sketchybar"
+      # リポジトリの仕様とソースコードの整合性を検証する CLI
+      "0xff-ai/tap/ael"
 
       ### Infrastructure & DevOps
       # AWS
@@ -179,6 +181,10 @@
       "zeromq"
     ];
     taps = [
+      {
+        name = "0xff-ai/tap";
+        trusted = true;
+      }
       {
         name = "acxelerator/fzftask";
         trusted = true;

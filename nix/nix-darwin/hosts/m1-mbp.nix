@@ -18,8 +18,6 @@
       ### Development Tools
       # Other dev tools
       "snowflake-cli"
-      # リポジトリの仕様とソースコードの整合性を検証する CLI
-      "0xff-ai/tap/ael"
 
       ### Database
       # psql を含む PostgreSQL クライアント (keg-only)
@@ -46,10 +44,6 @@
     ];
     taps = [
       # このマシンだけで使う tap をここに書く
-      {
-        name = "0xff-ai/tap";
-        trusted = true;
-      }
     ];
   };
 }
