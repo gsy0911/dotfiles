@@ -96,6 +96,14 @@ in {
     source = ./config/rex;
     recursive = true;
   };
+  # Rex.app の見た目は init.lua では設定できないため defaults で管理する
+  # wezterm の window_background_opacity = 0.70 / macos_window_background_blur = 20 に合わせる
+  targets.darwin.defaults."com.superlogical.rex" = {
+    "Workspace.usesAdvancedCustomization" = true;
+    "Workspace.windowTransparencyPercent" = 30;
+    # 100 = システム標準のぼかし (0〜200)。wezterm とは単位が違うので目安の値
+    "Workspace.windowBlurPercent" = 70;
+  };
   xdg.configFile."lazygit" = {
     source = ./config/lazygit;
     recursive = true;
