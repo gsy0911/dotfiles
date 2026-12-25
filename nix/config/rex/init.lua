@@ -26,16 +26,153 @@ rex.action{
 }
 
 -- Herdr's new-space.sh: a session with fixed tabs, opened on the first one.
--- The tabs start in the focused terminal's working directory.
+-- Asks for a directory (ghq), a worktree (worktrunk) and a session name.
+-- Every question is skipped when its argument is given:
+--   rex do new_space dir=~/src/app branch=feature/x name=app
+--   (branch= with no value uses the directory as it is)
+
+-- The Rex server may not have Homebrew on its PATH.
+local TOOL_PATH = "/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin"
+
+-- Run a command; returns its trimmed stdout, or nil and an error message.
+local function run(argv, timeout)
+  local r, err = rex.exec(argv, { env = { PATH = TOOL_PATH }, timeout = timeout or 10 })
+  if r == nil then return nil, err end
+  if r.timed_out then return nil, argv[1] .. ": timed out" end
+  if not r.ok then return nil, r.stderr ~= "" and r.stderr or (argv[1] .. " failed") end
+  return (r.stdout:gsub("%s+$", ""))
+end
+
+local function trim(s) return (s:gsub("^%s+", ""):gsub("%s+$", "")) end
+local function basename(path) return path:match("([^/]+)/*$") or path end
+
+-- A prompt without an answer: cancelling ends quietly, anything else is an error.
+local function no_answer(why, detail)
+  if why ~= "cancelled" then error("new_space: " .. (detail or why or "no answer"), 0) end
+end
+
+-- The focused terminal's directory, then the ghq repositories. Linked worktrees
+-- (.git is a file there) are left out: the next question lists them.
+local function directory_items(cwd)
+  local items = {}
+  if cwd then
+    items[1] = { id = cwd, title = basename(cwd), subtitle = cwd, icon = "terminal", detail = "current" }
+  end
+  for path in (run({ "ghq", "list", "--full-path" }) or ""):gmatch("[^\n]+") do
+    local head = path ~= cwd and io.open(path .. "/.git/HEAD", "r")
+    if head then
+      head:close()
+      items[#items + 1] = { id = path, title = basename(path), subtitle = path, icon = "folder" }
+    end
+  end
+  return items
+end
+
+-- The repository's worktrees, main one first; nil outside a git repository.
+local function list_worktrees(dir)
+  local out = run({ "git", "-C", dir, "worktree", "list", "--porcelain" })
+  if not out then return nil end
+  local list = {}
+  for line in out:gmatch("[^\n]+") do
+    local path = line:match("^worktree (.+)$")
+    local last = list[#list]
+    if path then
+      list[#list + 1] = { path = path }
+    elseif line:match("^branch ") then
+      last.branch = line:match("^branch refs/heads/(.+)$")
+    elseif line == "bare" or line:match("^prunable") then
+      last.unusable = true
+    end
+  end
+  return list
+end
+
+-- Switch to the branch's worktree with worktrunk, creating what is missing.
+local function open_worktree(dir, branch)
+  local argv = { "wt", "-C", dir, "switch", "--no-cd", "--format", "json" }
+  local refs = run({ "git", "-C", dir, "for-each-ref", "--format=%(refname)",
+    "refs/heads/" .. branch, "refs/remotes/*/" .. branch })
+  if refs == "" and not branch:match("^pr:%d+$") then argv[#argv + 1] = "--create" end
+  argv[#argv + 1] = branch
+  local out, err = run(argv, 25) -- an action has 30 seconds in total
+  if not out then error(err, 0) end
+  local path = rex.json.decode(out).path
+  if not path then error("wt did not report the worktree's path", 0) end
+  return path
+end
+
 rex.action{
   name  = "new_space",
   title = "New Session from Template (control-agent / nvim / shell)",
+  args  = { dir = "string?", branch = "string?", name = "string?" },
   run   = function(ctx, args)
-    local options = {}
-    if ctx.block_id then
-      local p = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
-      if p and p.foreground then options.cwd = p.foreground.cwd end
+    -- 1. Directory
+    local dir = args.dir
+    if not dir then
+      local cwd
+      if ctx.block_id then
+        local p = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
+        cwd = p and p.foreground and p.foreground.cwd
+      end
+      local why, detail
+      dir, why, detail = rex.ui.pick{
+        title       = "New session: directory",
+        placeholder = "Filter repositories, or type a path",
+        items       = directory_items(cwd),
+        allow_other = true,
+      }
+      if dir == nil then return no_answer(why, detail) end
+      if type(dir) == "table" then dir = trim(dir.text) end
     end
+    dir = dir:gsub("^~", function() return os.getenv("HOME") end)
+    -- Rex would silently fall back to the home directory.
+    if not run({ "test", "-d", dir }) then error("no such directory: " .. dir, 0) end
+
+    -- 2. Worktree
+    local branch = args.branch
+    local worktrees = list_worktrees(dir)
+    if worktrees and not branch then
+      local items = { { id = dir, title = "Use this directory", subtitle = dir, icon = "folder" } }
+      for _, w in ipairs(worktrees) do
+        if w.path ~= dir and not w.unusable then
+          items[#items + 1] = { id = w.path, title = w.branch or "(detached)", subtitle = w.path, icon = "branch" }
+        end
+      end
+      items[#items + 1] = { id = "new", title = "New worktree…", icon = "plus" }
+
+      local choice, why, detail = rex.ui.pick{
+        title = "New session: worktree", placeholder = "Filter worktrees", items = items,
+      }
+      if choice == nil then return no_answer(why, detail) end
+      if choice == "new" then
+        branch, why, detail = rex.ui.input{
+          title = "New worktree: branch", placeholder = "feature/… (new or existing), or pr:123",
+        }
+        if branch == nil then return no_answer(why, detail) end
+        if trim(branch) == "" then error("no branch name given", 0) end
+      else
+        dir = choice
+      end
+    end
+    branch = trim(branch or "")
+    if branch:match("^%-") then error("invalid branch name: " .. branch, 0) end
+    if branch ~= "" and not worktrees then error("not a git repository: " .. dir, 0) end
+
+    -- 3. Name, suggested from the directory
+    local name = args.name
+    if not name then
+      local suggestion = basename(dir)
+      if branch ~= "" then
+        suggestion = basename(worktrees[1].path) .. "-wt-" .. branch:gsub("[/\\:]", "-")
+      end
+      local why, detail
+      name, why, detail = rex.ui.input{ title = "New session: name", value = suggestion }
+      if name == nil then return no_answer(why, detail) end
+    end
+    name = trim(name)
+
+    -- Everything is answered: only now create the worktree and the session.
+    if branch ~= "" then dir = open_worktree(dir, branch) end
 
     local windows = {}
     for _, label in ipairs({ "control-agent", "nvim", "shell" }) do
@@ -43,12 +180,15 @@ rex.action{
         window_label = label,
         layout = rex.layout.block{
           flavor  = "com.superlogical.terminal.shell",
-          options = options,
+          options = { cwd = dir },
         },
       }
     end
 
-    local s, err = rex.call("session.create", { initial_windows = windows })
+    local s, err = rex.call("session.create", {
+      label           = name ~= "" and name or nil,
+      initial_windows = windows,
+    })
     if err ~= nil then error(err, 0) end
     -- The last window starts active, so ask for the first one.
     rex.client.queue("session.select", {
@@ -65,8 +205,8 @@ rex.action{
 
 rex.bind("ctrl+shift+h", "client.tab.previous")
 rex.bind("ctrl+shift+l", "client.tab.next")
-rex.bind("ctrl+shift+j", "client.tab.previous")
-rex.bind("ctrl+shift+k", "client.tab.next")
+rex.bind("ctrl+shift+k", "client.tab.previous")
+rex.bind("ctrl+shift+j", "client.tab.next")
 rex.bind("ctrl+t>h", "pane.focus", { direction = "left" })
 rex.bind("ctrl+t>j", "pane.focus", { direction = "down" })
 rex.bind("ctrl+t>k", "pane.focus", { direction = "up" })
