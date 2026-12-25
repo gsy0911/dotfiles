@@ -25,19 +25,54 @@ rex.action{
   end,
 }
 
+-- Herdr's new-space.sh: a session with fixed tabs, opened on the first one.
+-- The tabs start in the focused terminal's working directory.
+rex.action{
+  name  = "new_space",
+  title = "New Session from Template (control-agent / nvim / shell)",
+  run   = function(ctx, args)
+    local options = {}
+    if ctx.block_id then
+      local p = rex.block.call("com.superlogical.terminal", "process", { block_id = ctx.block_id })
+      if p and p.foreground then options.cwd = p.foreground.cwd end
+    end
+
+    local windows = {}
+    for _, label in ipairs({ "control-agent", "nvim", "shell" }) do
+      windows[#windows + 1] = {
+        window_label = label,
+        layout = rex.layout.block{
+          flavor  = "com.superlogical.terminal.shell",
+          options = options,
+        },
+      }
+    end
+
+    local s, err = rex.call("session.create", { initial_windows = windows })
+    if err ~= nil then error(err, 0) end
+    -- The last window starts active, so ask for the first one.
+    rex.client.queue("session.select", {
+      session_id = s.session_id,
+      window_id  = s.initial_windows[1].window_id,
+    })
+    return { session_id = s.session_id }
+  end,
+}
+
 ------------------------------------------------------------------------
 -- Herdr (~/.config/herdr/config.toml), prefix ctrl+t
 ------------------------------------------------------------------------
 
 rex.bind("ctrl+shift+h", "client.tab.previous")
 rex.bind("ctrl+shift+l", "client.tab.next")
-rex.bind("ctrl+shift+k", "session.previous")
-rex.bind("ctrl+shift+j", "session.next")
+rex.bind("ctrl+shift+j", "client.tab.previous")
+rex.bind("ctrl+shift+k", "client.tab.next")
 rex.bind("ctrl+t>h", "pane.focus", { direction = "left" })
 rex.bind("ctrl+t>j", "pane.focus", { direction = "down" })
 rex.bind("ctrl+t>k", "pane.focus", { direction = "up" })
 rex.bind("ctrl+t>l", "pane.focus", { direction = "right" })
 rex.bind("ctrl+t>n", "session.new")
+rex.bind("ctrl+t>shift+n", "new_space")
 rex.bind("ctrl+t>r", "client.tab.rename")
 rex.bind("ctrl+t>shift+r", "session.rename")
 rex.bind("ctrl+t>shift+z", "client.mode.enter", { name = "resize" })
