@@ -71,7 +71,7 @@
 
 # toggleterm
 
-- `<Leader>tt`: ターミナルをトグル
+- `<Leader>tt` (normal): ターミナルをトグル（ターミナル内からは`<C-\><C-n>`でnormalに戻ってから）
 - `<Leader>lg` / `<Leader>gg`: lazygitを起動
 - `<Leader>tp`: Python REPLを起動
 - `<Leader>to`: oxker（Dockerコンテナ管理）を起動
@@ -119,5 +119,5 @@
 
 # other
 
-- `<Leader>cp` / `<Leader>y`: 開いているファイルのパスをコピーする
+- `<Leader>cp`: 開いているファイルのパスをコピーする
 

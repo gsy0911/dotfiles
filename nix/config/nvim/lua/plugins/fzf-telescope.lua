@@ -5,9 +5,6 @@ return {
   config = function()
     require('telescope').setup({
       defaults = {
-        -- find_files = { "fd", "--type", "f", "--hidden", "--exclude", ".git"},
-        find_command = { "rg", "--files", "--hidden", "--glob", "!.git/*"},
-        -- find_files = { "rg", "--files", "--hidden", "--glob", "!.git/*"},
         vimgrep_arguments = {
           'rg',
           '--color=never',
@@ -20,8 +17,12 @@ return {
           '--glob',
           '!.git/*',
         }
-
-      }
+      },
+      pickers = {
+        find_files = {
+          find_command = { "rg", "--files", "--hidden", "--glob", "!.git/*" },
+        },
+      },
     })
     local builtin = require('telescope.builtin')
     vim.keymap.set('n', '<leader>ff', builtin.find_files, { desc = 'Telescope find files' })

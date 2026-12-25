@@ -34,5 +34,14 @@ return {
       "git_config",
       "gitignore",
     })
+
+    -- mainブランチはハイライトを自動で有効化しないため、FileTypeごとに開始する
+    -- （パーサーが無い言語ではエラーになるのでpcallで無視し、従来のsyntaxを使う）
+    vim.api.nvim_create_autocmd("FileType", {
+      group = vim.api.nvim_create_augroup("UserTreesitter", { clear = true }),
+      callback = function(ev)
+        pcall(vim.treesitter.start, ev.buf)
+      end,
+    })
   end,
 }
