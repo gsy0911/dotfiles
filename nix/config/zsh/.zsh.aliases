@@ -81,6 +81,9 @@ alias um="uv run marimo edit"
 # zellij
 alias zr='zellij ka -y && zellij da -y'
 
+# terminal-browser
+alias tb='terminal-browser'
+
 # Get week number
 alias week='date +%V'
 
