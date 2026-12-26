@@ -103,7 +103,9 @@ in {
     "Workspace.windowTransparencyPercent" = 30;
     # 100 = システム標準のぼかし (0〜200)。wezterm とは単位が違うので目安の値
     "Workspace.windowBlurPercent" = 70;
-    # wezterm の font_size = 16.0 に合わせる
+    # wezterm の font = Cica (Bold) / font_size = 16.0 に合わせる
+    "Workspace.terminalFontName" = "Cica";
+    "Workspace.terminalFontStyle" = "Bold";
     "Workspace.terminalFontPointSize" = 16;
   };
   xdg.configFile."lazygit" = {
