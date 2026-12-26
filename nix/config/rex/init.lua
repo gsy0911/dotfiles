@@ -213,8 +213,8 @@ rex.action{
 -- Herdr (~/.config/herdr/config.toml), prefix ctrl+t
 ------------------------------------------------------------------------
 
-rex.bind("ctrl+shift+h", "client.tab.previous")
-rex.bind("ctrl+shift+l", "client.tab.next")
+rex.bind("ctrl+shift+h", "session.previous")
+rex.bind("ctrl+shift+l", "session.next")
 rex.bind("ctrl+shift+k", "client.tab.previous")
 rex.bind("ctrl+shift+j", "client.tab.next")
 rex.bind("ctrl+t>h", "pane.focus", { direction = "left" })
