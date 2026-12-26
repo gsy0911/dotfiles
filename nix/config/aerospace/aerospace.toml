@@ -326,3 +326,7 @@ run = 'move-node-to-workspace X'
 if.app-id = 'com.github.wez.wezterm'
 run = 'move-node-to-workspace Z'
 
+[[on-window-detected]]
+if.app-id = 'com.superlogical.rex'
+run = 'move-node-to-workspace Z'
+
