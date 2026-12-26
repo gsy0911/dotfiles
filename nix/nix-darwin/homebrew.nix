@@ -245,6 +245,8 @@
 
       # browser
       "google-chrome"
+      # ターミナル上で動くウェブブラウザ
+      "terminal-browser"
 
       # note
       "obsidian"
