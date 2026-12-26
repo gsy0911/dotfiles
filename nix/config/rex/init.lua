@@ -174,16 +174,18 @@ rex.action{
     -- Everything is answered: only now create the worktree and the session.
     if branch ~= "" then dir = open_worktree(dir, branch) end
 
-    local windows = {}
-    for _, label in ipairs({ "control-agent", "nvim", "shell" }) do
-      windows[#windows + 1] = {
-        window_label = label,
-        layout = rex.layout.block{
-          flavor  = "com.superlogical.terminal.shell",
-          options = { cwd = dir },
-        },
+    local function shell()
+      return rex.layout.block{
+        flavor  = "com.superlogical.terminal.shell",
+        options = { cwd = dir },
       }
     end
+    local windows = {
+      -- Two panes side by side; the left one has focus.
+      { window_label = "control-agent", layout = rex.layout.horizontal(0.5, shell(), shell()) },
+      { window_label = "nvim",          layout = shell() },
+      { window_label = "shell",         layout = shell() },
+    }
 
     local s, err = rex.call("session.create", {
       label           = name ~= "" and name or nil,
