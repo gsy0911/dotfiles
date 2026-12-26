@@ -103,7 +103,7 @@ end
 
 rex.action{
   name  = "new_space",
-  title = "New Session from Template (control-agent / nvim / shell)",
+  title = "New Session from Template (agent / shell)",
   args  = { dir = "string?", branch = "string?", name = "string?" },
   run   = function(ctx, args)
     -- 1. Directory
@@ -182,9 +182,8 @@ rex.action{
     end
     local windows = {
       -- Two panes side by side; the left one has focus.
-      { window_label = "control-agent", layout = rex.layout.horizontal(0.5, shell(), shell()) },
-      { window_label = "nvim",          layout = shell() },
-      { window_label = "shell",         layout = shell() },
+      { window_label = "agent", layout = rex.layout.horizontal(0.5, shell(), shell()) },
+      { window_label = "shell", layout = shell() },
     }
 
     local s, err = rex.call("session.create", {
