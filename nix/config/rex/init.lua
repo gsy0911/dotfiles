@@ -90,9 +90,18 @@ end
 -- Switch to the branch's worktree with worktrunk, creating what is missing.
 local function open_worktree(dir, branch)
   local argv = { "wt", "-C", dir, "switch", "--no-cd", "--format", "json" }
+  -- for-each-ref also lists what is below a name: review/x for review.
   local refs = run({ "git", "-C", dir, "for-each-ref", "--format=%(refname)",
     "refs/heads/" .. branch, "refs/remotes/*/" .. branch })
-  if refs == "" and not branch:match("^pr:%d+$") then argv[#argv + 1] = "--create" end
+  local exists = refs == nil or branch:match("^pr:%d+$") ~= nil
+  for ref in (refs or ""):gmatch("[^\n]+") do
+    local below = "refs/heads/" .. branch .. "/"
+    if ref:sub(1, #below) == below then
+      error(("cannot create branch %s: git does not allow it next to %s"):format(branch, ref:sub(12)), 0)
+    end
+    if ref == "refs/heads/" .. branch or ref:match("^refs/remotes/[^/]+/(.+)$") == branch then exists = true end
+  end
+  if not exists then argv[#argv + 1] = "--create" end
   argv[#argv + 1] = branch
   local out, err = run(argv, 25) -- an action has 30 seconds in total
   if not out then error(err, 0) end
